@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Arche Sound Desk — 아르케 사운드 작업실</title>
+  <meta name="description" content="아르케 사운드(이종익)의 악보, 오프라인 HTML 앱, 전자책, DIY 페이퍼크래프트 키트 국내·해외 통합 상점" />
+  <style>
+    :root {
+      --bg: #0f131b;
+      --bg-2: #161c28;
+      --card: #1a2232;
+      --card-hover: #222c40;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #98a3b6;
+      --amber: #f5b961;
+      --green: #1f8a52;
+      --green-deep: #15663b;
+      --blue: #5da9ff;
+      --purple: #b48cff;
+      --pink: #f472b6;
+      --teal: #34d399;
+      --coral: #fb7185;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    body { min-height: 100vh; padding-bottom: calc(56px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px 32px; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding: 4px 2px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #f5b961, #e68a3e);
+      display: grid; place-items: center; font-size: 16px;
+      box-shadow: 0 4px 16px rgba(245, 185, 97, 0.35);
+    }
+    .brand-text b { display: block; font-size: 15px; letter-spacing: -0.2px; }
+    .brand-text span { display: block; font-size: 11px; color: var(--muted); }
+
+    .lang-toggle {
+      display: inline-flex; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .lang-toggle button {
+      border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all .2s ease;
+    }
+    .lang-toggle button.active { background: #fff; color: #111827; }
+
+    /* Diorama Desk Hero */
+    .hero-card {
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 26px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      background: #141a26;
+      transform-style: preserve-3d;
+      transition: transform .25s ease-out;
+    }
+    .hero-card img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      user-select: none; pointer-events: none;
+    }
+
+    /* Ambient Glow Animations */
+    .lamp-glow {
+      position: absolute; left: 48%; top: 39%; width: 42%; height: 42%;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 200, 100, 0.34) 0%, rgba(255, 165, 70, 0.12) 45%, transparent 72%);
+      pointer-events: none; mix-blend-mode: screen;
+      animation: lampBreath 4.2s ease-in-out infinite;
+    }
+    @keyframes lampBreath {
+      0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.96); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    .steam {
+      position: absolute; left: 63.2%; top: 53.5%; width: 22px; height: 40px; pointer-events: none;
+    }
+    .steam span {
+      position: absolute; bottom: 0; left: 50%; width: 6px; height: 6px;
+      border-radius: 50%; background: rgba(255, 245, 225, 0.45); filter: blur(3px);
+      animation: steamRise 3.2s ease-in infinite;
+    }
+    .steam span:nth-child(2) { left: 25%; animation-delay: 1.05s; }
+    .steam span:nth-child(3) { left: 75%; animation-delay: 2.1s; }
+    @keyframes steamRise {
+      0% { transform: translate(-50%, 0) scale(0.8); opacity: 0; }
+      25% { opacity: 0.6; }
+      100% { transform: translate(-40%, -38px) scale(2.4); opacity: 0; }
+    }
+
+    .star {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: #fff7d6; box-shadow: 0 0 8px #fff2b2; pointer-events: none;
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .star.s1 { left: 29.5%; top: 29%; animation-delay: 0s; }
+    .star.s2 { left: 32.5%; top: 34.5%; animation-delay: 1.1s; width: 3px; height: 3px; }
+    .star.s3 { left: 27%; top: 38.5%; animation-delay: 0.6s; width: 3px; height: 3px; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Interactive Hotspot Pills on the Desk */
+    .hotspot {
+      position: absolute; transform: translate(-50%, -50%);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(16, 20, 30, 0.78);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+      animation: pillFloat 3.6s ease-in-out infinite;
+      z-index: 3;
+    }
+    .hotspot:hover, .hotspot.active {
+      background: rgba(255, 255, 255, 0.96); color: #111827;
+      border-color: #fff; transform: translate(-50%, -50%) scale(1.09);
+      box-shadow: 0 12px 28px rgba(245, 185, 97, 0.4);
+      z-index: 5;
+    }
+    .hotspot .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .hotspot .cnt {
+      display: inline-grid; place-items: center; min-width: 19px; height: 19px;
+      padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff;
+      font-size: 10px; font-weight: 800;
+    }
+    .hotspot.active .cnt { background: #111827; color: #fff; }
+
+    @keyframes pillFloat {
+      0%, 100% { margin-top: 0px; }
+      50% { margin-top: -4px; }
+    }
+
+    .hero-caption {
+      position: absolute; left: 16px; bottom: 14px; z-index: 2;
+      font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.92);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85); pointer-events: none;
+    }
+
+    /* Summary Banner Card (Green inspired by screenshot) */
+    .summary-card {
+      margin-top: 14px; padding: 18px 20px; border-radius: var(--radius);
+      background: linear-gradient(135deg, #1f8a52 0%, #14693b 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 14px 34px rgba(18, 120, 68, 0.28);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .summary-kicker { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.88); }
+    .summary-num { font-size: 32px; font-weight: 800; line-height: 1.1; margin: 4px 0 6px; letter-spacing: -0.5px; }
+    .summary-num small { font-size: 16px; font-weight: 600; margin-left: 2px; }
+    .summary-sub { font-size: 12px; color: rgba(255,255,255,0.82); line-height: 1.45; }
+    .summary-cta {
+      border: 0; border-radius: 999px; padding: 10px 15px;
+      background: rgba(255,255,255,0.18); color: #fff; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: background .2s ease;
+    }
+    .summary-cta:hover { background: rgba(255,255,255,0.28); }
+
+    /* Filter Pills */
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; align-items: center;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 999px;
+      background: var(--bg-2); border: 1px solid var(--border);
+      color: #d6dde8; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all .18s ease;
+    }
+    .pill:hover { border-color: rgba(255,255,255,0.25); }
+    .pill.active { background: #fff; color: #111827; border-color: #fff; }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .region-row {
+      display: flex; gap: 6px; margin-bottom: 14px; align-items: center;
+      justify-content: space-between; flex-wrap: wrap;
+    }
+    .region-tabs { display: flex; gap: 6px; }
+    .rtab {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .rtab.active { background: rgba(245,185,97,0.16); color: var(--amber); border-color: rgba(245,185,97,0.45); }
+    .result-count { font-size: 12px; color: var(--muted); }
+
+    /* Product Cards Grid */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+    .item {
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; color: inherit;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 15px;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .item:hover {
+      transform: translateY(-3px); background: var(--card-hover);
+      border-color: rgba(245, 185, 97, 0.4);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .item-emoji {
+      width: 34px; height: 34px; border-radius: 11px; background: rgba(255,255,255,0.06);
+      display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+    }
+    .badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: #dbe2ee;
+    }
+    .badge.kr { background: rgba(93, 169, 255, 0.16); color: #8bc3ff; }
+    .badge.global { background: rgba(180, 140, 255, 0.18); color: #cfb3ff; }
+    .badge.soon { background: rgba(245, 185, 97, 0.2); color: #fcd38a; border: 1px solid rgba(245, 185, 97, 0.35); }
+    .badge.live { background: rgba(52, 211, 153, 0.16); color: #7ef0bf; }
+    .item.is-soon { opacity: 0.78; cursor: default; border-style: dashed; border-color: rgba(245, 185, 97, 0.28); }
+    .item.is-soon:hover { transform: none; box-shadow: none; background: var(--card); border-color: rgba(245, 185, 97, 0.38); }
+    .price.soon { color: #fcd38a; }
+
+    .item-title { font-size: 14.5px; font-weight: 800; margin: 10px 0 4px; line-height: 1.35; letter-spacing: -0.2px; }
+    .item-desc { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0 0 12px; }
+    .item-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.06); padding-top: 9px; font-size: 12px;
+    }
+    .price { font-weight: 800; color: var(--amber); }
+    .go { color: #d6dde8; font-weight: 700; }
+
+    /* Footer */
+    .footer {
+      margin-top: 28px; text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6;
+    }
+    .footer a { color: var(--amber); text-decoration: none; }
+
+    /* Small mobile tweak for hotspot pills */
+    @media (max-width: 440px) {
+      .hotspot { font-size: 10.5px; padding: 5px 8px; gap: 4px; }
+      .hotspot .cnt { min-width: 16px; height: 16px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot">🎹</div>
+        <div class="brand-text">
+          <b>Arche Sound Desk</b>
+          <span id="subtitle">아르케 사운드 · 국내·해외 통합 상점</span>
+        </div>
+      </div>
+      <div class="lang-toggle" role="tablist">
+        <button id="btn-ko" class="active" onclick="setLang('ko')">KR</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </header>
+
+    <section class="hero-card" id="hero">
+      <img src="desk-hero-720.jpg" alt="Arche Sound cozy 3D diorama studio desk" />
+      <div class="lamp-glow"></div>
+      <div class="steam"><span></span><span></span><span></span></div>
+      <div class="star s1"></div><div class="star s2"></div><div class="star s3"></div>
+
+      <button class="hotspot" style="left: 27%; top: 47%; animation-delay: 0s;" data-cat="sheet" onclick="selectCat('sheet', true)">
+        <span class="dot" style="background:#5da9ff"></span>
+        <span data-ko="악보 · 연주" data-en="Sheet Music">악보 · 연주</span>
+        <span class="cnt">9</span>
+      </button>
+
+      <button class="hotspot" style="left: 60%; top: 48%; animation-delay: .55s;" data-cat="app" onclick="selectCat('app', true)">
+        <span class="dot" style="background:#34d399"></span>
+        <span data-ko="오프라인 앱" data-en="Offline Apps">오프라인 앱</span>
+        <span class="cnt">8</span>
+      </button>
+
+      <button class="hotspot" style="left: 79%; top: 57%; animation-delay: 1.1s;" data-cat="diy" onclick="selectCat('diy', true)">
+        <span class="dot" style="background:#f472b6"></span>
+        <span data-ko="키트 · DIY" data-en="DIY Kits">키트 · DIY</span>
+        <span class="cnt">8</span>
+      </button>
+
+      <button class="hotspot" style="left: 66%; top: 26%; animation-delay: 1.6s;" data-cat="global" onclick="selectRegion('global', true)">
+        <span class="dot" style="background:#b48cff"></span>
+        <span data-ko="해외샵" data-en="Global Shop">해외샵</span>
+        <span class="cnt">15</span>
+      </button>
+
+      <button class="hotspot" style="left: 69%; top: 69%; animation-delay: 2.0s;" data-cat="book" onclick="selectCat('book', true)">
+        <span class="dot" style="background:#f5b961"></span>
+        <span data-ko="전자책 · 글" data-en="Books & Blog">전자책 · 글</span>
+        <span class="cnt">3</span>
+      </button>
+
+      <button class="hotspot" style="left: 24%; top: 72%; animation-delay: 2.4s;" data-cat="kr" onclick="selectRegion('kr', true)">
+        <span class="dot" style="background:#fb7185"></span>
+        <span data-ko="국내샵" data-en="Korea Shop">국내샵</span>
+        <span class="cnt">15</span>
+      </button>
+
+      <div class="hero-caption" id="heroCaption">책상 위 물건을 눌러 상품을 열어 보세요 ✨</div>
+    </section>
+
+    <section class="summary-card">
+      <div>
+        <div class="summary-kicker" id="sumKicker">지금 바로 만날 수 있는 상품·채널</div>
+        <div class="summary-num"><span id="totalNum">28</span><small id="sumUnit">곳</small></div>
+        <div class="summary-sub" id="sumSub">크몽 국내 13건 · 검로드 해외 11종 · 글로벌 악보 4채널 · 블로그</div>
+      </div>
+      <button class="summary-cta" id="sumBtn" onclick="resetAll()">전체 보기</button>
+    </section>
+
+    <nav class="filters" id="catFilters"></nav>
+
+    <div class="region-row">
+      <div class="region-tabs">
+        <button class="rtab active" data-reg="all" onclick="selectRegion('all')">전체</button>
+        <button class="rtab" data-reg="kr" onclick="selectRegion('kr')">🇰🇷 국내</button>
+        <button class="rtab" data-reg="global" onclick="selectRegion('global')">🌍 해외</button>
+      </div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+
+    <footer class="footer">
+      <div>© 2026 Arche Sound (Jongik Lee) · Jeju, Korea</div>
+      <div id="footNote">모든 버튼은 각 플랫폼의 공식 판매 페이지로 바로 연결돼요.</div>
+    </footer>
+  </div>
+
+  <script>
+    const ITEMS = [
+      // Sheet Music (KR & Global)
+      { cat: 'sheet', reg: 'kr', emoji: '🎹', platform: '크몽', title: '찬송가 피아노 리하모니 악보 1집 (15곡)', titleEn: 'Hymn Piano Reharmonization Vol.1 (15 Scores)', desc: '실연 MIDI·연주 가이드 포함 옵션 · PDF 즉시 다운로드', descEn: 'Korean Edition · 15 PDF lead sheets with performance guide', price: '29,000원~', url: 'https://kmong.com/gig/947606' },
+      { cat: 'sheet', reg: 'kr', emoji: '🎼', platform: '크몽', title: '예배 피아노 반주 보이싱 악보 25곡', titleEn: 'Worship Piano Voicing Sheets (25 Songs)', desc: '실전 예배 반주 보이싱 정리 · 12/31 신규 승인 판매중', descEn: 'Practical worship chord voicings · PDF bundle', price: '크몽 보기', url: 'https://kmong.com/gig/998490' },
+      { cat: 'sheet', reg: 'global', emoji: '🎹', platform: 'Gumroad', title: 'Hymn Reharmonization Vol. 1 (EN)', titleEn: 'Hymn Reharmonization Vol. 1 (15 Lead Sheets)', desc: '100% 영문판 · 17쪽 악보 + 연주 가이드 + 화성 치트시트', descEn: '100% English PDF book + Performance Guide + Harmony Cheat Sheet', price: '$19 – $45', url: 'https://jongik6.gumroad.com/l/hymn-reharmonization-vol-1' },
+      { cat: 'sheet', reg: 'global', emoji: '✝️', platform: 'Gumroad', title: 'Hymn Reharmonization Vol. 2 (EN)', titleEn: 'Hymn Reharmonization Vol. 2 — Cross & Grace', desc: '100% 영문판 15곡 리하모니 악보집 · 즉시 다운로드', descEn: '100% English PDF collection · 15 fresh worship arrangements', price: '$19 – $45', url: 'https://jongik6.gumroad.com/l/hymn-reharmonization-vol-2' },
+      { cat: 'sheet', reg: 'global', emoji: '🎵', platform: 'mymusic5', title: 'mymusic5 단곡 30곡 · 모음집 2종', titleEn: 'mymusic5 — 30 Singles & 2 Bundles', desc: '전곡 악보영상 연동 · 단곡 및 할인 모음집', descEn: '30 individual PDF sheets with score videos & 2 value bundles', price: '$2.99~', url: 'https://www.mymusic5.com/archesound' },
+      { cat: 'sheet', reg: 'global', emoji: '🇯🇵', platform: 'kokomu', title: 'kokomu 일본어 악보관 (30곡+모음집)', titleEn: 'kokomu (Japan) — Arche Sound', desc: '일본어 사용자 전용 연동 악보 스토어', descEn: 'Official Japanese storefront · 30 singles & bundles', price: '¥290~', url: 'https://www.kokomu.jp/artist/archesound' },
+      { cat: 'sheet', reg: 'kr', emoji: '🎶', platform: 'mapianist', title: '마음만은 피아니스트 (30곡+모음집)', titleEn: 'Mapianist (Korea) — Arche Sound', desc: '한국어 단곡 3,000원 · 1·2집 모음집 할인 판매', descEn: 'Korean single sheets & discounted Vol.1–2 bundles', price: '3,000원~', url: 'https://www.mapianist.com/profile/1441389' },
+      { cat: 'sheet', reg: 'kr', emoji: '🏫', platform: '크몽', title: '학교 교가 · 발표회 음악 제작', titleEn: 'School Anthem & Event Music Production', desc: '맞춤 편곡 · 반주 제작 서비스', descEn: 'Custom arrangement and backing track production', price: '크몽 보기', url: 'https://kmong.com/gig/864857' },
+      { cat: 'sheet', reg: 'kr', emoji: '🙌', platform: '크몽', title: '찬송가 피아노 반주 제작', titleEn: 'Custom Hymn Piano Backing Track', desc: '원하는 키 · 템포 맞춤 제작', descEn: 'Custom key & tempo worship piano accompaniment', price: '크몽 보기', url: 'https://kmong.com/gig/783331' },
+
+      // Offline HTML Apps
+      { cat: 'app', reg: 'kr', emoji: '🏠', platform: '크몽', title: 'HostDesk Offline v2 — 숙소 운영 보드', titleEn: 'HostDesk Offline v2 — Rental Dashboard', desc: '예약·체크인·청소·도어락 한눈에 관리하는 단일 HTML 앱', descEn: 'Single-file HTML dashboard for short-term rental hosts', price: '크몽 보기', url: 'https://kmong.com/gig/978919' },
+      { cat: 'app', reg: 'global', emoji: '🏠', platform: 'Gumroad', title: 'HostDesk Offline v2 (Global)', titleEn: 'HostDesk Offline v2 — Short-Term Rental App', desc: '설치·구독 없는 오프라인 HTML 숙소 관리 앱', descEn: 'Offline single HTML app · zero subscription, local privacy', price: '$17', url: 'https://jongik6.gumroad.com/l/hostdesk-offline-v2' },
+      { cat: 'app', reg: 'kr', emoji: '🛠️', platform: '크몽', title: 'JobSite Offline — 견적 공수 계산기', titleEn: 'JobSite Offline — Field Estimate Calculator', desc: '현장에서 바로 쓰는 견적·자재·공수 계산 HTML 앱', descEn: 'Offline estimate & labor calculator for field pros', price: '크몽 보기', url: 'https://kmong.com/gig/986065' },
+      { cat: 'app', reg: 'kr', emoji: '🧰', platform: '크몽', title: 'HomeLog — 집 수리·유지비 기록장', titleEn: 'HomeLog — Home Maintenance Log App', desc: '수리 이력·정기점검·유지비를 한 번에 관리', descEn: 'Track repairs, schedules, and upkeep offline', price: '19,000원~', url: 'https://kmong.com/gig/991131' },
+      { cat: 'app', reg: 'global', emoji: '🧰', platform: 'Gumroad', title: 'HomeLog Offline v1 (Global)', titleEn: 'HomeLog Offline v1 — Home Care Tracker', desc: '영문 지원 오프라인 집관리 단일 HTML 앱', descEn: 'KO/EN offline HTML home maintenance tracker', price: '$15', url: 'https://jongik6.gumroad.com/l/homelog-offline-v1' },
+      { cat: 'app', reg: 'kr', emoji: '🧾', platform: '크몽', title: 'SoloBook — 프리랜서 수입·경비 장부', titleEn: 'SoloBook — Freelancer Expense Ledger', desc: '영수증·정산·경비를 간편 정리하는 오프라인 장부', descEn: 'Simple offline income & expense ledger for solo makers', price: '19,000원~', url: 'https://kmong.com/gig/991201' },
+      { cat: 'app', reg: 'global', emoji: '🧾', platform: 'Gumroad', title: 'SoloBook Offline v1 (Global)', titleEn: 'SoloBook Offline v1 — Freelance Ledger', desc: '영문/한글 프리랜서 간편 장부 HTML 앱', descEn: 'KO/EN offline HTML expense tracker for freelancers', price: '$15', url: 'https://jongik6.gumroad.com/l/solobook-offline-v1' },
+      { cat: 'app', reg: 'kr', emoji: '🎛️', platform: '크몽', title: 'KeyShift — 예배 반주 12키 전조 치트키', titleEn: 'KeyShift — 12-Key Chord Transposer', desc: '실시간 코드 전조·이조·텐션 오프라인 앱', descEn: 'Instant 12-key chord transposer & cheat sheet app', price: '19,000원~', url: 'https://kmong.com/gig/991337' },
+      { cat: 'app', reg: 'global', emoji: '🎛️', platform: 'Gumroad', title: 'KeyShift Offline v1 (Global)', titleEn: 'KeyShift Offline v1 — Worship Key Transposer', desc: '영문/한글 12키 전조 치트키 HTML 앱', descEn: 'KO/EN offline chord transposer for worship musicians', price: '$15', url: 'https://jongik6.gumroad.com/l/keyshift-offline-v1' },
+
+      // DIY Paper Craft Kits
+      { cat: 'diy', reg: 'global', emoji: '🧁', platform: 'Gumroad', title: 'Little Bakery Blind Bag Kit', titleEn: 'Little Bakery DIY Blind Bag Kit', desc: '오려 접어 노는 미니 베이커리 블라인드백 PDF', descEn: 'Printable kawaii bakery blind bag paper craft kit (A4 PDF)', price: '$6', url: 'https://jongik6.gumroad.com/l/little-bakery-blind-bag-kit' },
+      { cat: 'diy', reg: 'global', emoji: '🧋', platform: 'Gumroad', title: 'Tiny Café & Boba Blind Bag Kit', titleEn: 'Tiny Café & Boba DIY Blind Bag Kit', desc: '12/30 신규 공개! 버블티·카페 테마 A4 6쪽 PDF', descEn: 'NEW! Printable boba & café blind bag craft kit (6-page A4 PDF)', price: '$6', url: 'https://jongik6.gumroad.com/l/tiny-cafe-boba-blind-bag-kit' },
+      { cat: 'diy', reg: 'kr', emoji: '🦁', platform: '크몽', title: '노아의 방주 종이놀이 성경 활동 키트', titleEn: "Noah's Ark Bible Craft Activity Kit", desc: '어린이·주일학교용 오려 만들기 PDF', descEn: 'Printable 3D Bible paper craft for kids & Sunday school', price: '9,000원', url: 'https://kmong.com/gig/986039' },
+      { cat: 'diy', reg: 'global', emoji: '🦁', platform: 'Gumroad', title: "Noah's Ark DIY Kit (Global)", titleEn: "Noah's Ark DIY Paper Craft Kit (EN)", desc: '영문 3D 성경 종이공작 키트 · Ages 4–8', descEn: 'Printable 3D Bible craft & activity kit for ages 4–8', price: '$7', url: 'https://jongik6.gumroad.com/l/noahs-ark-diy-kit' },
+      { cat: 'diy', reg: 'kr', emoji: '❄️', platform: '크몽', title: '겨울 마을 페이퍼크래프트 DIY PDF', titleEn: 'Cozy Winter Village Paper Craft Kit', desc: '감성 겨울 미니어처 집 만들기 A4 6쪽 PDF', descEn: 'Printable miniature winter village DIY kit (6-page A4 PDF)', price: '9,000원', url: 'https://kmong.com/gig/991455' },
+      { cat: 'diy', reg: 'global', emoji: '❄️', platform: 'Gumroad', title: 'Cozy Winter Village DIY Kit (Global)', titleEn: 'Cozy Winter Village DIY Kit (EN)', desc: '영문 겨울 마을 종이공작 키트 PDF', descEn: 'Printable cozy winter village craft kit for families', price: '$7', url: 'https://jongik6.gumroad.com/l/cozy-winter-village-diy-kit' },
+      { cat: 'diy', reg: 'kr', emoji: '🌈', platform: '크몽', title: '창조 7일 종이놀이 성경 활동지 PDF', titleEn: '7 Days of Creation Activity Kit', desc: '6쪽 컬러·흑백 활동지 PDF 즉시 다운로드', descEn: 'Printable 6-page creation story paper craft kit', price: '9,000원', url: 'https://kmong.com/gig/996548' },
+      { cat: 'diy', reg: 'global', emoji: '🌈', platform: 'Gumroad', title: '7 Days of Creation DIY Kit (Global)', titleEn: 'Seven Days of Creation DIY Kit (EN)', desc: '영문 창조 7일 성경 공작 키트 PDF', descEn: 'Printable 7 days of creation craft kit (EN)', price: '$7', url: 'https://jongik6.gumroad.com/l/seven-days-of-creation-diy-kit' },
+
+      // Coming Soon / In Review items
+      { cat: 'sheet', reg: 'kr', soon: true, statusKo: '심사중', statusEn: 'In Review', emoji: '✝️', platform: '크몽', title: '찬송가 리하모니 악보 2집 「십자가와 은혜」', titleEn: 'Hymn Reharmonization Vol. 2 (Korean Safe Ed.)', desc: '크몽 #1002432 승인 대기 중 · 오픈 후 바로 연결', descEn: 'Pending Kmong review (#1002432) · link coming soon', price: '오픈 예정' },
+      { cat: 'sheet', reg: 'global', emoji: '🌍', platform: 'ArrangeMe', title: 'Hymn Reharmonization Vol. 1 (SMD/SMP)', titleEn: 'Hymn Reharmonization Vol. 1 (Sheet Music Direct)', desc: '15곡 영문 리드시트 · 17쪽 PDF · 글로벌 유통 판매중', descEn: '15 English lead sheets · distributed via Hal Leonard ArrangeMe', price: '$19', url: 'https://www.sheetmusicdirect.com/' },
+      { cat: 'sheet', reg: 'global', emoji: '🌍', platform: 'ArrangeMe', title: 'Hymn Reharmonization Vol. 2 (SMD/SMP)', titleEn: 'Hymn Reharmonization Vol. 2 (14 Lead Sheets)', desc: '14곡 영문 리드시트 · 16쪽 PDF · 글로벌 유통 판매중', descEn: '14 English lead sheets · distributed via Hal Leonard ArrangeMe', price: '$18', url: 'https://www.sheetmusicdirect.com/' },
+      { cat: 'sheet', reg: 'kr', soon: true, statusKo: '출시예정', statusEn: 'Coming Soon', emoji: '🎹', platform: '크몽·검로드', title: '예배 반주 보이싱 MIDI · 코드표 팩 v2 (25곡)', titleEn: 'Worship Piano Voicing MIDI & Chord Pack v2', desc: 'MIDI 50종 + PDF 8종 완성 · 오픈 준비 중', descEn: '50 MIDI files + 8 PDFs completed · launching soon', price: '출시 예정' },
+      { cat: 'diy', reg: 'global', soon: true, statusKo: '심사중', statusEn: 'In Review', emoji: '🐱', platform: 'LINE', title: 'LINE 스티커 2세트 (음악 고양이 · 시바 직장인)', titleEn: 'LINE Stickers — Music Cat & Shiba Worker (2 Sets)', desc: 'LINE Creators Market 심사 대기 중 (승인 시 오픈)', descEn: 'Waiting for review on LINE Creators Market', price: '심사 대기' },
+      { cat: 'diy', reg: 'global', soon: true, statusKo: '제작예정', statusEn: 'Next Release', emoji: '💌', platform: 'Gumroad', title: 'Valentine Love Post Blind Bag Kit (3호)', titleEn: 'Valentine Love Post DIY Blind Bag Kit', desc: '발렌타인 시즌 신상 · 1월 6일 공개 예정', descEn: 'Valentine special printable kit · releasing Jan 6', price: '오픈 예정' },
+      { cat: 'book', reg: 'kr', soon: true, statusKo: '검수중', statusEn: 'Draft', emoji: '🏡', platform: 'PDF 전자책', title: '제주 단독·목조주택 셀프 유지보수 체크리스트', titleEn: 'Jeju House Self-Maintenance Checklist (26p PDF)', desc: '26쪽 A4 PDF 초안 완성 · 1월 크몽 등록 검토', descEn: '26-page A4 PDF draft ready · launching after review', price: '오픈 예정' },
+
+      // Books & Blogs
+      { cat: 'book', reg: 'kr', emoji: '📘', platform: '크몽', title: '1인 독채숙소 운영 실전 매뉴얼 PDF', titleEn: 'Solo Guesthouse Operations Handbook (PDF)', desc: '입·퇴실·세탁·청소비·비수기 전략 49쪽 실전서', descEn: '49-page real-world handbook for solo cabin hosts', price: '19,000원~', url: 'https://kmong.com/gig/916815' },
+      { cat: 'book', reg: 'kr', emoji: '✍️', platform: '티스토리', title: '아르케 사운드 노트 (티스토리)', titleEn: 'Arche Sound Note (Tistory Blog)', desc: '제주 집관리 · AI 1인 사업 · 음악 실전기', descEn: 'Jeju home care, solo digital business & music notes', price: '무료 열람', url: 'https://archesound.tistory.com' },
+      { cat: 'book', reg: 'kr', emoji: '📖', platform: '브런치', title: '이종익 브런치 스토리', titleEn: 'Jongik Lee on Brunch Story', desc: '50대·신앙·피아노·일상을 담은 에세이 연재', descEn: 'Essays on piano, faith, Jeju life & digital making', price: '무료 열람', url: 'https://brunch.co.kr/@jongikleejiu2' },
+    ];
+
+    const CATS = [
+      { id: 'all', ko: '전체', en: 'All', color: '#ffffff' },
+      { id: 'sheet', ko: '악보 · 연주', en: 'Sheet Music', color: '#5da9ff' },
+      { id: 'app', ko: '오프라인 앱', en: 'Offline Apps', color: '#34d399' },
+      { id: 'diy', ko: '키트 · DIY', en: 'DIY Kits', color: '#f472b6' },
+      { id: 'book', ko: '전자책 · 글', en: 'Books & Blog', color: '#f5b961' },
+    ];
+
+    let lang = 'ko', cat = 'all', reg = 'all';
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById('btn-ko').classList.toggle('active', l === 'ko');
+      document.getElementById('btn-en').classList.toggle('active', l === 'en');
+      document.getElementById('subtitle').textContent = l === 'ko' ? '아르케 사운드 · 국내·해외 통합 상점' : 'Arche Sound · Korea & Global Store';
+      document.getElementById('heroCaption').textContent = l === 'ko' ? '책상 위 물건을 눌러 상품을 열어 보세요 ✨' : 'Tap any item on the desk to browse ✨';
+      document.getElementById('sumKicker').textContent = l === 'ko' ? '지금 바로 만날 수 있는 상품·채널' : 'Live products & channels';
+      document.getElementById('sumUnit').textContent = l === 'ko' ? '곳' : ' live';
+      document.getElementById('sumSub').textContent = l === 'ko'
+        ? `판매중 ${ITEMS.filter(i=>!i.soon).length}건 · 심사·오픈예정 ${ITEMS.filter(i=>i.soon).length}건 (승인 시 즉시 전환)`
+        : `${ITEMS.filter(i=>!i.soon).length} live · ${ITEMS.filter(i=>i.soon).length} in review / coming soon`;
+      document.getElementById('sumBtn').textContent = l === 'ko' ? '전체 보기' : 'View All';
+      document.getElementById('footNote').textContent = l === 'ko'
+        ? '모든 버튼은 각 플랫폼의 공식 판매 페이지로 바로 연결돼요.'
+        : 'Every card opens the official live store page directly.';
+
+      document.querySelectorAll('.hotspot [data-ko]').forEach(el => {
+        el.textContent = el.dataset[l];
+      });
+      document.querySelectorAll('.rtab').forEach(b => {
+        if (b.dataset.reg === 'all') b.textContent = l === 'ko' ? '전체' : 'All';
+        if (b.dataset.reg === 'kr') b.textContent = l === 'ko' ? '🇰🇷 국내' : '🇰🇷 Korea';
+        if (b.dataset.reg === 'global') b.textContent = l === 'ko' ? '🌍 해외' : '🌍 Global';
+      });
+      render();
+    }
+
+    function selectCat(c, scroll) {
+      cat = c;
+      if (scroll) document.getElementById('catFilters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      render();
+    }
+
+    function selectRegion(r, scroll) {
+      reg = r;
+      if (scroll) {
+        cat = 'all';
+        document.getElementById('catFilters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      render();
+    }
+
+    function resetAll() {
+      cat = 'all'; reg = 'all';
+      render();
+      document.getElementById('catFilters').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function render() {
+      // Update counts
+      document.getElementById('totalNum').textContent = ITEMS.length;
+      document.getElementById('sumSub').textContent = lang === 'ko'
+        ? `판매중 ${ITEMS.filter(i=>!i.soon).length}건 · 심사·오픈예정 ${ITEMS.filter(i=>i.soon).length}건 (승인 시 즉시 전환)`
+        : `${ITEMS.filter(i=>!i.soon).length} live · ${ITEMS.filter(i=>i.soon).length} in review / coming soon`;
+      const countFor = (hc) => {
+        if (hc === 'kr') return ITEMS.filter(i => i.reg === 'kr').length;
+        if (hc === 'global') return ITEMS.filter(i => i.reg === 'global').length;
+        return ITEMS.filter(i => i.cat === hc).length;
+      };
+      document.querySelectorAll('.hotspot').forEach(h => {
+        const cEl = h.querySelector('.cnt');
+        if (cEl) cEl.textContent = countFor(h.dataset.cat);
+      });
+
+      // Update hotspots
+      document.querySelectorAll('.hotspot').forEach(h => {
+        const hc = h.dataset.cat;
+        const active = (hc === 'kr' && reg === 'kr' && cat === 'all')
+          || (hc === 'global' && reg === 'global' && cat === 'all')
+          || (hc === cat);
+        h.classList.toggle('active', active);
+      });
+
+      // Filter pills
+      const f = document.getElementById('catFilters');
+      f.innerHTML = CATS.map(c => {
+        const cnt = c.id === 'all' ? ITEMS.length : ITEMS.filter(i => i.cat === c.id).length;
+        return `<button class="pill ${cat === c.id ? 'active' : ''}" onclick="selectCat('${c.id}')">
+          ${c.id === 'all' ? '' : `<span class="dot" style="background:${c.color}"></span>`}
+          ${lang === 'ko' ? c.ko : c.en} <span style="opacity:.65">${cnt}</span>
+        </button>`;
+      }).join('');
+
+      document.querySelectorAll('.rtab').forEach(b => b.classList.toggle('active', b.dataset.reg === reg));
+
+      const list = ITEMS.filter(i => (cat === 'all' || i.cat === cat) && (reg === 'all' || i.reg === reg));
+      document.getElementById('resultCount').textContent = lang === 'ko' ? `${list.length}개 표시 중` : `Showing ${list.length}`;
+
+      document.getElementById('grid').innerHTML = list.map(i => {
+        const soon = !!i.soon;
+        const tag = soon ? (lang === 'ko' ? (i.statusKo || '오픈 예정') : (i.statusEn || 'Soon')) : null;
+        const inner = `
+          <div>
+            <div class="item-top">
+              <div class="item-emoji">${i.emoji}</div>
+              <div class="badges">
+                ${soon ? `<span class="badge soon">${tag}</span>` : `<span class="badge ${i.reg === 'kr' ? 'kr' : 'global'}">${i.reg === 'kr' ? (lang === 'ko' ? '국내' : 'KR') : (lang === 'ko' ? '해외' : 'Global')}</span>`}
+                <span class="badge">${i.platform}</span>
+              </div>
+            </div>
+            <div class="item-title">${lang === 'ko' ? i.title : i.titleEn}</div>
+            <p class="item-desc">${lang === 'ko' ? i.desc : i.descEn}</p>
+          </div>
+          <div class="item-foot">
+            <span class="price ${soon ? 'soon' : ''}">${soon ? (lang === 'ko' ? i.price : (i.statusEn || 'Soon')) : i.price}</span>
+            <span class="go" style="opacity:${soon ? 0.5 : 1}">${soon ? (lang === 'ko' ? '오픈 대기' : 'Coming soon') : (lang === 'ko' ? '바로 가기 →' : 'Open →')}</span>
+          </div>`;
+        return soon
+          ? `<div class="item is-soon" aria-disabled="true">${inner}</div>`
+          : `<a class="item" href="${i.url}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+      }).join('');
+    }
+
+    // Subtle parallax tilt on hero
+    const hero = document.getElementById('hero');
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = hero.getBoundingClientRect();
+      const dx = ((e.clientX - r.left) / r.width - 0.5) * 3;
+      const dy = ((e.clientY - r.top) / r.height - 0.5) * -3;
+      hero.style.transform = `perspective(900px) rotateX(${dy}deg) rotateY(${dx}deg)`;
+    });
+    hero.addEventListener('pointerleave', () => { hero.style.transform = 'none'; });
+
+    render();
+  </script>
+</body>
+</html>
