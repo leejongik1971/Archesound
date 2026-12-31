@@ -115,9 +115,9 @@ body>footer img{width:210px;align-self:start}body>footer a{align-self:start;text
   .hero{top:60px;bottom:auto;width:auto;right:var(--g);padding-top:5svh}
   .hero h1{font-size:24px}
   .hero p{margin-top:16px;font-size:15px}
-  .acts{margin-top:22px}
+  .hero{bottom:0;justify-content:flex-start}
   .facts{display:none}
-  .stack{--h:min(12svh,30vw);left:var(--g);top:auto;bottom:5svh;gap:1.6svh}
+  .stack{--h:max(36px,min(12svh,30vw,(var(--free,50svh) - 8.2svh - 30px)/3.6));left:var(--g);top:auto;bottom:5svh;gap:1.6svh}
   .stack>:nth-child(n){margin:0}.stack>:nth-child(2){align-self:center}
   .slot-card{bottom:128px;height:min(38svh,66vw)}
   .panel{inset:96px var(--g) auto;display:block}
@@ -133,6 +133,15 @@ body>footer img{width:210px;align-self:start}body>footer a{align-self:start;text
   .quotes{columns:1}.guide h2{position:static}dl{gap:32px}
 }
 @media(max-width:760px) and (max-height:640px){.hero{padding-top:20px}.hero p{display:none}}
+@media(min-width:761px) and (max-height:460px){.hero p,.facts{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media(max-width:380px){.logo svg:not(.word){display:none}.logo .word{height:22px}.side{gap:14px}}
+@media(max-width:345px){.side .home{font-size:0}.side .home span{font-size:18px;padding:0 10px}}
+
+/* 첫 화면의 두 링크: 상자 없이 작게, 화면 아래쪽에 */
+.hero .acts{position:absolute;left:0;bottom:calc(5svh + 34px);margin:0;display:flex;align-items:center;gap:22px;font-size:13px}
+.hero .acts a{padding-block:9px;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:rgba(44,47,43,.35)}
+.hero .acts a:hover{text-decoration-color:currentColor}
+@media(max-width:760px){.hero .acts{bottom:calc(5svh - 9px);flex-direction:column;align-items:flex-start;gap:0}}
+@media(min-width:761px) and (max-height:460px){.hero .acts{bottom:14px}}

@@ -20,6 +20,7 @@ $('.cards').innerHTML = rooms.map((r, i) => `<div class="card" data-i="${i}"><im
 $('.panels').innerHTML = rooms.map((r, i) => `<div class="panel"${i ? '' : ' id="rooms"'}><h2>${r[0]}</h2><p>${r[3]}</p></div>`).join('');
 const cards = [...document.querySelectorAll('.card')], panels = [...document.querySelectorAll('.panel')];
 
+const words = [...hero.querySelectorAll('h1,p')];
 let step, H, C, vw, now = null, goal = 0, frame = 0, shown = -2;
 let drag = null, last = 0, spot = 0, lastX = null, tilt = 0, push = 0; // spot: 지금 가운데 있는 사진(소수), tilt: 사진이 기운 각도
 // 요소의 위치를 stage 기준으로 잰다
@@ -29,6 +30,9 @@ function measure() {
   vw = stage.clientWidth;
   step = stage.clientHeight * .75;
   track.style.height = stage.clientHeight + step * N + 'px';
+  // 글 아래에 남은 높이. 휴대폰에서는 사진 크기를 여기에 맞춘다
+  const end = Math.max(...words.map(el => { const b = box(el); return b.y + b.h; }));
+  stack.style.setProperty('--free', Math.floor(stage.clientHeight - end) + 'px');
   H = box($('.slot-hero')); C = box($('.slot-card'));
   read();
 }
@@ -126,6 +130,6 @@ addEventListener('pointerup', drop);
 addEventListener('pointercancel', drop);
 
 addEventListener('scroll', read, { passive: true });
-const sizes = new ResizeObserver(measure); sizes.observe(stage);
+const sizes = new ResizeObserver(measure); sizes.observe(stage); words.forEach(el => sizes.observe(el));
 measure();
 }
